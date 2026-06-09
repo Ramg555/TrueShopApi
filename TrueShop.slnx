@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TrueShop.Api/TrueShop.Api.csproj" />
+  </Folder>
+</Solution>

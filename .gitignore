@@ -1,0 +1,13 @@
+## .NET
+bin/
+obj/
+*.user
+
+## Base de datos SQLite generada en runtime
+*.db
+*.db-shm
+*.db-wal
+
+## Rider / VS
+.idea/
+.vs/

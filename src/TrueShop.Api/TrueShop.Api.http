@@ -1,0 +1,165 @@
+@host = http://localhost:5150
+
+### ─────────────────────────────────────────────
+### AUTH
+### ─────────────────────────────────────────────
+
+### Login como Admin (copia el "token" de la respuesta)
+# @name loginAdmin
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@trueshop.com",
+  "password": "Admin123!"
+}
+
+### Login como Cliente
+# @name loginCliente
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "cliente@trueshop.com",
+  "password": "Cliente123!"
+}
+
+### Registrar un nuevo cliente
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "nuevo@trueshop.com",
+  "password": "Nuevo123!",
+  "fullName": "Cliente Nuevo"
+}
+
+### Variables de token (pega aquí los tokens que devuelven los logins)
+@adminToken = {{loginAdmin.response.body.token}}
+@clienteToken = {{loginCliente.response.body.token}}
+
+### ─────────────────────────────────────────────
+### CATEGORIES
+### ─────────────────────────────────────────────
+
+### Listar categorías (público)
+GET {{host}}/api/categories
+
+### Crear categoría (Admin)
+POST {{host}}/api/categories
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "name": "Manga Corta",
+  "description": "Camisas de manga corta"
+}
+
+### ─────────────────────────────────────────────
+### PRODUCTS
+### ─────────────────────────────────────────────
+
+### Listar productos (paginado + filtros)
+GET {{host}}/api/products?page=1&pageSize=12&sort=price_asc
+
+### Buscar por texto y categoría
+GET {{host}}/api/products?search=polo&categoryId=3
+
+### Filtrar por talla y rango de precio
+GET {{host}}/api/products?size=M&minPrice=300&maxPrice=600
+
+### Obtener un producto
+GET {{host}}/api/products/1
+
+### Crear producto con variantes (Admin)
+POST {{host}}/api/products
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "name": "Camisa Cuadros Roja",
+  "description": "Camisa de cuadros estilo leñador",
+  "price": 519.00,
+  "brand": "UrbanFit",
+  "material": "100% Algodón",
+  "imageUrl": "https://picsum.photos/seed/cuadros/600/600",
+  "categoryId": 1,
+  "variants": [
+    { "size": "M", "color": "Rojo", "stockQuantity": 10 },
+    { "size": "L", "color": "Rojo", "stockQuantity": 8 }
+  ]
+}
+
+### ─────────────────────────────────────────────
+### CART (requiere token de cliente)
+### ─────────────────────────────────────────────
+
+### Ver carrito
+GET {{host}}/api/cart
+Authorization: Bearer {{clienteToken}}
+
+### Agregar variante al carrito
+POST {{host}}/api/cart/items
+Content-Type: application/json
+Authorization: Bearer {{clienteToken}}
+
+{
+  "productVariantId": 1,
+  "quantity": 2
+}
+
+### Actualizar cantidad de un ítem
+PUT {{host}}/api/cart/items/1
+Content-Type: application/json
+Authorization: Bearer {{clienteToken}}
+
+{
+  "quantity": 3
+}
+
+### Eliminar un ítem
+DELETE {{host}}/api/cart/items/1
+Authorization: Bearer {{clienteToken}}
+
+### Vaciar carrito
+DELETE {{host}}/api/cart
+Authorization: Bearer {{clienteToken}}
+
+### ─────────────────────────────────────────────
+### ORDERS
+### ─────────────────────────────────────────────
+
+### Crear pedido (checkout desde el carrito) — cliente
+POST {{host}}/api/orders
+Content-Type: application/json
+Authorization: Bearer {{clienteToken}}
+
+{
+  "shippingFullName": "Juan Cliente",
+  "shippingAddressLine": "Av. Siempre Viva 742",
+  "shippingCity": "CDMX",
+  "shippingState": "CDMX",
+  "shippingZipCode": "01000",
+  "shippingPhone": "5551234567"
+}
+
+### Mis pedidos — cliente
+GET {{host}}/api/orders
+Authorization: Bearer {{clienteToken}}
+
+### Detalle de un pedido
+GET {{host}}/api/orders/1
+Authorization: Bearer {{clienteToken}}
+
+### Todos los pedidos — Admin (filtro opcional por estado)
+GET {{host}}/api/orders/all?status=Pending
+Authorization: Bearer {{adminToken}}
+
+### Cambiar estado de un pedido — Admin
+PUT {{host}}/api/orders/1/status
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "status": "Shipped"
+}
